@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>En el supermercado — Spanish A2</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --ink:#172033;
+    --muted:#637083;
+    --accent:#2f6fed;
+    --accent2:#12a594;
+    --ok:#168a45;
+    --bad:#c73737;
+    --line:#dce3ee;
+    --soft:#eef4ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(180deg,#eef4ff 0,#f8fafc 280px);
+    color:var(--ink);
+  }
+  header{
+    background:#173b7a;
+    color:white;
+    padding:32px 18px;
+  }
+  header .wrap, main{max-width:1050px;margin:auto}
+  h1{margin:0 0 8px;font-size:clamp(28px,4vw,46px)}
+  header p{margin:0;color:#dce8ff;font-size:18px}
+  main{padding:24px 16px 60px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px;
+    margin:20px 0;
+    box-shadow:0 8px 25px rgba(25,52,95,.07);
+  }
+  h2{margin-top:0;color:#173b7a}
+  h3{color:#21436f}
+  .tag{
+    display:inline-block;
+    background:#dbe8ff;
+    color:#173b7a;
+    border-radius:999px;
+    padding:5px 10px;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:10px;
+  }
+  .reading{
+    line-height:1.75;
+    font-size:18px;
+    background:#fbfcff;
+    border-left:5px solid var(--accent);
+    padding:18px;
+    border-radius:10px;
+  }
+  .shopping-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(185px,1fr));
+    gap:10px;
+    padding:0;
+    list-style:none;
+  }
+  .shopping-list li{
+    padding:12px;
+    background:var(--soft);
+    border:1px solid #d5e3ff;
+    border-radius:12px;
+    font-size:17px;
+  }
+  .question{
+    border-top:1px solid var(--line);
+    padding:16px 0;
+  }
+  .question:first-child{border-top:none}
+  label{display:block;font-weight:bold;margin-bottom:8px}
+  input[type=text], textarea{
+    width:100%;
+    border:1px solid #bfc9d8;
+    border-radius:10px;
+    padding:11px 12px;
+    font-size:16px;
+  }
+  textarea{min-height:78px;resize:vertical}
+  .feedback{margin-top:7px;font-weight:bold;min-height:20px}
+  .ok{color:var(--ok)}
+  .bad{color:var(--bad)}
+  button{
+    border:0;
+    border-radius:10px;
+    padding:11px 16px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    background:var(--accent);
+    color:white;
+    margin:6px 6px 0 0;
+  }
+  button.secondary{background:#5d6a7e}
+  button.green{background:var(--accent2)}
+  .score{
+    background:#ecf9f3;
+    border:1px solid #bfe9d8;
+    color:#11684b;
+    border-radius:12px;
+    padding:12px;
+    font-weight:bold;
+    margin-top:14px;
+  }
+  .matching-wrap{
+    display:grid;
+    grid-template-columns:1fr 1.4fr;
+    gap:20px;
+  }
+  .word-bank,.image-bank{
+    display:grid;
+    gap:12px;
+  }
+  .draggable{
+    background:#173b7a;
+    color:white;
+    border-radius:12px;
+    padding:13px;
+    text-align:center;
+    font-weight:bold;
+    cursor:grab;
+    user-select:none;
+  }
+  .draggable.dragging{opacity:.45}
+  .dropzone{
+    min-height:115px;
+    border:2px dashed #9eb0c8;
+    border-radius:14px;
+    background:#fbfcff;
+    display:grid;
+    grid-template-columns:100px 1fr;
+    align-items:center;
+    gap:14px;
+    padding:10px;
+  }
+  .dropzone.over{border-color:var(--accent);background:#eef4ff}
+  .dropzone.correct{border-color:var(--ok);background:#eefaf2}
+  .dropzone.incorrect{border-color:var(--bad);background:#fff1f1}
+  .pic{
+    width:92px;height:92px;
+    border-radius:14px;
+    border:1px solid #d9e1ec;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:white;
+  }
+  .pic svg{width:74px;height:74px}
+  .slot{
+    min-height:44px;
+    border-radius:9px;
+    border:1px solid #c8d2df;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#7c8797;
+    padding:8px;
+  }
+  .slot .draggable{width:100%;padding:10px}
+  .small{font-size:14px;color:var(--muted)}
+  .instructions{background:#fff8dc;border:1px solid #eadc99;padding:12px;border-radius:10px}
+  @media(max-width:760px){
+    .matching-wrap{grid-template-columns:1fr}
+    .word-bank{grid-template-columns:repeat(2,1fr)}
+  }
+  @media print{
+    button{display:none}
+    body{background:white}
+    .card{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>En el supermercado</h1>
+    <p>Interactive Spanish lesson · A2 level</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <span class="tag">Actividad 1 · Lectura</span>
+    <h2>La compra de Marta</h2>
+    <div class="reading">
+      El sábado por la mañana, Marta va al supermercado porque necesita comida para toda la semana.
+      Primero, va a la sección de frutas y verduras. Compra <strong>seis plátanos</strong>,
+      <strong>cuatro manzanas</strong>, <strong>un kilo de tomates</strong>,
+      <strong>dos cebollas</strong> y <strong>una lechuga</strong>.
+      Después, va a la sección de lácteos y compra <strong>una botella de leche</strong>,
+      <strong>doce huevos</strong> y <strong>un paquete de queso</strong>.
+      También necesita <strong>una barra de pan</strong>, <strong>un paquete de arroz</strong>,
+      <strong>una botella de aceite de oliva</strong> y <strong>dos latas de atún</strong>.
+      Antes de pagar, Marta compra <strong>una tableta de chocolate</strong>.
+      Finalmente, pone todos los productos en el carrito y paga en la caja.
+    </div>
+
+    <h3>Lista de la compra</h3>
+    <ul class="shopping-list">
+      <li>🍌 seis plátanos</li>
+      <li>🍎 cuatro manzanas</li>
+      <li>🍅 un kilo de tomates</li>
+      <li>🧅 dos cebollas</li>
+      <li>🥬 una lechuga</li>
+      <li>🥛 una botella de leche</li>
+      <li>🥚 doce huevos</li>
+      <li>🧀 un paquete de queso</li>
+      <li>🥖 una barra de pan</li>
+      <li>🍚 un paquete de arroz</li>
+      <li>🫒 una botella de aceite de oliva</li>
+      <li>🐟 dos latas de atún</li>
+      <li>🍫 una tableta de chocolate</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <span class="tag">Actividad 2 · Comprensión</span>
+    <h2>Answer in Spanish</h2>
+    <p class="instructions">Read the text and answer each question in Spanish. Capital letters and accents are not required for automatic checking.</p>
+    <div id="comprehension"></div>
+    <button onclick="checkComprehension()">Check answers</button>
+    <button class="secondary" onclick="resetComprehension()">Reset</button>
+    <div id="compScore" class="score" style="display:none"></div>
+  </section>
+
+  <section class="card">
+    <span class="tag">Actividad 3 · Definiciones</span>
+    <h2>¿Qué es…?</h2>
+    <p>Answer in <strong>English</strong>. Read the Spanish question and explain what it is in English. Example: <em>A banana is a long yellow fruit.</em></p>
+    <div id="definitions"></div>
+    <button class="green" onclick="showModelAnswers()">Show model answers</button>
+    <button class="secondary" onclick="hideModelAnswers()">Hide answers</button>
+    <div id="models"></div>
+  </section>
+
+  <section class="card">
+    <span class="tag">Actividad 4 · Asociación</span>
+    <h2>Match the Spanish word to the correct picture</h2>
+    <p class="instructions">Drag each Spanish word from the left and drop it beside the correct picture. On a phone or tablet, tap a word and then tap a picture box.</p>
+    <div class="matching-wrap">
+      <div>
+        <h3>Palabras</h3>
+        <div id="wordBank" class="word-bank"></div>
+      </div>
+      <div>
+        <h3>Imágenes</h3>
+        <div id="imageBank" class="image-bank"></div>
+      </div>
+    </div>
+    <button onclick="checkMatching()">Check matching</button>
+    <button class="secondary" onclick="resetMatching()">Reset</button>
+    <div id="matchScore" class="score" style="display:none"></div>
+  </section>
+</main>
+
+<script>
+const questions = [
+  {q:"How many bananas does Marta buy?", answers:["seis platanos","compra seis platanos","marta compra seis platanos"]},
+  {q:"Which two vegetables does she buy in quantities of two and one?", answers:["dos cebollas y una lechuga","cebollas y lechuga"]},
+  {q:"What dairy products does Marta buy?", answers:["leche y queso","una botella de leche y un paquete de queso"]},
+  {q:"How many eggs does she buy?", answers:["doce huevos","compra doce huevos"]},
+  {q:"What does she buy for making a rice dish?", answers:["un paquete de arroz","arroz"]},
+  {q:"Which type of oil does she buy?", answers:["aceite de oliva","una botella de aceite de oliva"]},
+  {q:"How many tins of tuna does she buy?", answers:["dos latas de atun","compra dos latas de atun"]},
+  {q:"What sweet food does she buy before paying?", answers:["una tableta de chocolate","chocolate"]}
+];
+
+const definitions = ["un plátano","una manzana","un tomate","una cebolla","una lechuga","el queso","el pan","el arroz"];
+
+function normalize(s){
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[¿?¡!.,]/g,"").trim().replace(/\s+/g," ");
+}
+
+function buildQuestions(){
+  const box=document.getElementById("comprehension");
+  box.innerHTML="";
+  questions.forEach((item,i)=>{
+    box.innerHTML += `<div class="question">
+      <label>${i+1}. ${item.q}</label>
+      <input type="text" id="q${i}" placeholder="Responde en español">
+      <div id="f${i}" class="feedback"></div>
+    </div>`;
+  });
+}
+function checkComprehension(){
+  let score=0;
+  questions.forEach((item,i)=>{
+    const val=normalize(document.getElementById("q"+i).value);
+    const ok=item.answers.some(a=>val===normalize(a) || val.includes(normalize(a)));
+    const f=document.getElementById("f"+i);
+    if(ok){score++;f.textContent="✓ Correcto";f.className="feedback ok";}
+    else{f.textContent="✗ Revisa el texto";f.className="feedback bad";}
+  });
+  const s=document.getElementById("compScore");
+  s.style.display="block";
+  s.textContent=`Resultado: ${score} / ${questions.length}`;
+}
+function resetComprehension(){
+  questions.forEach((_,i)=>{
+    document.getElementById("q"+i).value="";
+    document.getElementById("f"+i).textContent="";
+  });
+  document.getElementById("compScore").style.display="none";
+}
+
+function buildDefinitions(){
+  const box=document.getElementById("definitions");
+  box.innerHTML="";
+  definitions.forEach((d,i)=>{
+    box.innerHTML += `<div class="question">
+      <label>${i+1}. ¿Qué es ${d.replace(/^un |^una |^el /,"") }?</label>
+      <textarea placeholder="Write your answer in English."></textarea>
+    </div>`;
+  });
+}
+const modelAnswers=[
+  "A banana is a long yellow fruit.",
+  "An apple is a round fruit that can be red, green, or yellow.",
+  "A tomato is a red fruit commonly used in salads and sauces.",
+  "An onion is a vegetable with many layers.",
+  "Lettuce is a green leafy vegetable used in salads.",
+  "Cheese is a food made from milk.",
+  "Bread is a baked food made from flour and water.",
+  "Rice is a small grain that is cooked in water."
+];
+function showModelAnswers(){
+  document.getElementById("models").innerHTML =
+    "<h3>Respuestas modelo</h3><ol>"+modelAnswers.map(x=>`<li>${x}</li>`).join("")+"</ol>";
+}
+function hideModelAnswers(){document.getElementById("models").innerHTML="";}
+
+const items=[
+  {id:"platano",word:"plátano",svg:`<svg viewBox="0 0 100 100"><path d="M18 35c16 36 48 42 70 14-5 28-34 45-59 27C15 66 10 49 18 35z" fill="#f2cd39" stroke="#9d7d00" stroke-width="4"/><path d="M17 35l5-9" stroke="#5b7d2b" stroke-width="6" stroke-linecap="round"/></svg>`},
+  {id:"manzana",word:"manzana",svg:`<svg viewBox="0 0 100 100"><path d="M51 28c-21-14-37 4-34 26 3 25 19 35 34 25 15 10 31 0 34-25 3-22-13-40-34-26z" fill="#df3f3f" stroke="#8e2525" stroke-width="4"/><path d="M51 28c0-10 7-17 14-20" stroke="#5c3a21" stroke-width="5"/><path d="M58 17c8-8 17-4 20 0-8 5-14 5-20 0z" fill="#4f9d4b"/></svg>`},
+  {id:"tomate",word:"tomate",svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#e7483e" stroke="#9c2722" stroke-width="4"/><path d="M50 24l6 13 15-8-8 15 15 5-17 3 5 15-16-10-16 10 5-15-17-3 15-5-8-15 15 8z" fill="#4a9848"/></svg>`},
+  {id:"cebolla",word:"cebolla",svg:`<svg viewBox="0 0 100 100"><path d="M50 18c-5 12-27 18-27 42 0 20 12 30 27 30s27-10 27-30C77 36 55 30 50 18z" fill="#d9b5df" stroke="#895a95" stroke-width="4"/><path d="M50 20V8" stroke="#5d8f3f" stroke-width="5"/><path d="M38 84c7-16 7-34 12-55M62 84c-7-16-7-34-12-55" stroke="#aa7ab3" stroke-width="3" fill="none"/></svg>`},
+  {id:"lechuga",word:"lechuga",svg:`<svg viewBox="0 0 100 100"><path d="M50 16c8 10 16 7 23 13 8 6 6 15 12 22 5 8 0 18-8 22-6 4-7 12-16 14-8 2-13-5-21-3-9 2-16-3-17-12-9-3-12-13-7-21 5-7 1-16 9-22 7-6 15-3 25-13z" fill="#69b95e" stroke="#377c36" stroke-width="4"/><path d="M50 24v54M50 44L31 34M50 51l22-15M50 63L29 60M50 69l22-10" stroke="#d7f2cb" stroke-width="3"/></svg>`},
+  {id:"queso",word:"queso",svg:`<svg viewBox="0 0 100 100"><path d="M18 70l50 15 15-46-50-14z" fill="#f0c84a" stroke="#9b7421" stroke-width="4"/><path d="M18 70V43l15-18v27z" fill="#e0ad2d" stroke="#9b7421" stroke-width="4"/><circle cx="52" cy="51" r="5" fill="#c18c20"/><circle cx="67" cy="68" r="6" fill="#c18c20"/><circle cx="39" cy="69" r="4" fill="#c18c20"/></svg>`},
+  {id:"pan",word:"pan",svg:`<svg viewBox="0 0 100 100"><path d="M16 60c0-22 15-39 34-39s34 17 34 39c0 17-12 25-34 25S16 77 16 60z" fill="#d99a4e" stroke="#8d5b25" stroke-width="4"/><path d="M34 30l-8 19M53 24l-8 21M70 31l-8 19" stroke="#f5d49e" stroke-width="5" stroke-linecap="round"/></svg>`},
+  {id:"arroz",word:"arroz",svg:`<svg viewBox="0 0 100 100"><path d="M18 52h64l-8 32H26z" fill="#66a8d9" stroke="#2d658d" stroke-width="4"/><path d="M22 51c4-20 52-20 56 0" fill="#fffdf2" stroke="#bcb8a4" stroke-width="3"/><g fill="#e9e3c8"><ellipse cx="36" cy="43" rx="4" ry="2"/><ellipse cx="49" cy="36" rx="4" ry="2"/><ellipse cx="62" cy="43" rx="4" ry="2"/><ellipse cx="52" cy="47" rx="4" ry="2"/><ellipse cx="42" cy="48" rx="4" ry="2"/></g></svg>`}
+];
+
+let selectedWord=null;
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function buildMatching(){
+  const wb=document.getElementById("wordBank");
+  const ib=document.getElementById("imageBank");
+  wb.innerHTML="";ib.innerHTML="";
+  shuffle(items).forEach(item=>{
+    const d=document.createElement("div");
+    d.className="draggable";
+    d.draggable=true;
+    d.id="word-"+item.id;
+    d.dataset.id=item.id;
+    d.textContent=item.word;
+    d.addEventListener("dragstart",()=>{d.classList.add("dragging");selectedWord=d;});
+    d.addEventListener("dragend",()=>d.classList.remove("dragging"));
+    d.addEventListener("click",()=>{
+      document.querySelectorAll(".draggable").forEach(x=>x.style.outline="none");
+      selectedWord=d;d.style.outline="3px solid #f5c542";
+    });
+    wb.appendChild(d);
+  });
+  shuffle(items).forEach(item=>{
+    const z=document.createElement("div");
+    z.className="dropzone";
+    z.dataset.answer=item.id;
+    z.innerHTML=`<div class="pic">${item.svg}</div><div class="slot">Drop word here</div>`;
+    z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("over")});
+    z.addEventListener("dragleave",()=>z.classList.remove("over"));
+    z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("over");placeWord(z)});
+    z.addEventListener("click",()=>{if(selectedWord)placeWord(z)});
+    ib.appendChild(z);
+  });
+}
+function placeWord(zone){
+  if(!selectedWord)return;
+  const slot=zone.querySelector(".slot");
+  const existing=slot.querySelector(".draggable");
+  if(existing)document.getElementById("wordBank").appendChild(existing);
+  slot.innerHTML="";
+  slot.appendChild(selectedWord);
+  selectedWord.style.outline="none";
+  selectedWord=null;
+  zone.classList.remove("correct","incorrect");
+}
+function checkMatching(){
+  let score=0;
+  document.querySelectorAll(".dropzone").forEach(z=>{
+    const w=z.querySelector(".draggable");
+    z.classList.remove("correct","incorrect");
+    if(w && w.dataset.id===z.dataset.answer){score++;z.classList.add("correct")}
+    else z.classList.add("incorrect");
+  });
+  const s=document.getElementById("matchScore");
+  s.style.display="block";
+  s.textContent=`Resultado: ${score} / ${items.length}`;
+}
+function resetMatching(){
+  document.getElementById("matchScore").style.display="none";
+  buildMatching();
+}
+buildQuestions();
+buildDefinitions();
+buildMatching();
+</script>
+</body>
+</html>
